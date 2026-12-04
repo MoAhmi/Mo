@@ -1,1 +1,3 @@
 *.graphify-bak
+graphify-out/cache/
+.claude/skills/graphify/SKILL.md.bak
