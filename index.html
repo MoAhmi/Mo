@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reiserücktritt – Das Lernspiel der 2VE02</title>
+<meta name="description" content="Lernspiel zur Reiserücktrittsversicherung: Fälle, Begriffe, Rechenaufgaben und Quizshow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE everyday learning game, playful but exact
+   IDEA an airport: boarding pass as player card, departure board as level menu, gates as games
+   PICTURE the boarding pass in the navy hero band with gate stamps that fill as you play
+   COLOUR navy ground band, paper ticket, green for right/versichert, amber for wrong/nicht versichert
+   TYPE Space Grotesk display + Inter text, JetBrains Mono only for ticket codes
+   LAYOUT ticket full width in the band; below it the board or the running game in one column */
+:root{color-scheme:light dark;--bg:light-dark(#F4F1E9,#0B1628);--ink:light-dark(#0F1E36,#EAF0F8);--card:light-dark(#FFFFFF,#13233F);--line:light-dark(#DDD6C5,#2B4170);--mut:light-dark(#566079,#A9B8D2);--go:light-dark(#157A45,#4BD48D);--gof:#34C77B;--amb:#F4B740;--navy:#0F1E36;--paper:#F6F3EC}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,Arial,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gof);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);padding:22px 0 30px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#B9C6DD;font-size:14px;margin-bottom:14px}
+.pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 230px;background:var(--paper);color:#0F1E36;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.pm{padding:22px 26px;display:flex;flex-direction:column;gap:16px}
+.ps{padding:22px 22px;border-left:3px dashed #C9C1AE;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+.notch{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--navy);right:215px}
+.notch.t{top:-15px}.notch.b{bottom:-15px}
+.pass h1{font-size:clamp(30px,4.6vw,46px);color:#0F1E36}
+.sub{color:#4A5570;font-size:15px;margin-top:6px}
+.route{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.route i{flex:1;border-top:3px dashed #157A45;height:0}
+.route .plane{width:34px;height:34px;flex:none;animation:fly 3.2s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
+.fields{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+.lab{font-size:13px;color:#566079;display:block;margin-bottom:4px}
+.fields input{width:100%;font:600 16px Inter,sans-serif;color:#0F1E36;background:#fff;border:2px solid #C9C1AE;border-radius:10px;padding:9px 11px;min-height:44px}
+.big{font:700 26px/1.1 'Space Grotesk',sans-serif;color:#0F1E36;white-space:nowrap}
+.stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:190px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed #B5AD99;display:grid;place-items:center;text-align:center;font:700 15px/1 'Space Grotesk',sans-serif;color:#8A8271}
+.st small{display:block;font:600 11px/1.2 Inter,sans-serif;margin-top:2px}
+.st.on{border:3px solid #157A45;color:#157A45;background:#E3F6EB;transform:rotate(-8deg)}
+.bar{height:34px;background:repeating-linear-gradient(90deg,#0F1E36 0 2px,transparent 2px 4px,#0F1E36 4px 7px,transparent 7px 9px,#0F1E36 9px 10px,transparent 10px 13px,#0F1E36 13px 17px,transparent 17px 19px)}
+@media(max-width:640px){.stamps{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}.pass{grid-template-columns:minmax(0,1fr)}.ps{border-left:0;border-top:3px dashed #C9C1AE}.notch{display:none}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fields .nm{grid-column:1/-1}.pm{padding:18px}.ps{padding:16px 18px}}
+</style>
+<header class="hero">
+<div class="wrap">
+<div class="top"><span>Lernspiel der Klasse 2VE02</span><span>Grundlage: VB-Reiserücktritt 2021 · Proximus Versicherung (Schulbuch)</span></div>
+<div class="pass" id="pass">
+<div class="pm">
+<div>
+<h1>Reiserücktritt: das Lernspiel</h1>
+<p class="sub">Vier Gates, 400 Punkte, ein Boarding Pass. Schaffst du es bis ins Cockpit?</p>
+</div>
+<div class="route mono" aria-hidden="true">BUCHUNG<i></i><svg class="plane" viewBox="0 0 24 24" fill="none" stroke="#157A45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2z"/></svg><i></i>REISEANTRITT</div>
+<div class="fields">
+<label class="nm"><span class="lab">Passagier</span><input id="pname" maxlength="24" placeholder="Dein Vorname" autocomplete="given-name"></label>
+<div><span class="lab">Punkte</span><span class="big" id="tot">0 / 400</span></div>
+<div><span class="lab">Rang</span><span class="big" id="rank" style="font-size:20px">Passagier</span></div>
+</div>
+</div>
+<div class="ps">
+<div><span class="lab">Gates · Stempel</span>
+<div class="stamps" id="stamps"></div></div>
+<div class="bar" aria-hidden="true"></div>
+<span class="lab mono" style="margin:0">PRX · VB-RR 2021 · LF 6</span>
+</div>
+<span class="notch t"></span><span class="notch b"></span>
+</div>
+</div>
+</header>
+
+<style>
+main{padding:28px 0 40px}
+.board{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) auto 28px;gap:16px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px;min-height:76px;transition:transform .15s,border-color .15s}
+.row:hover{transform:translateY(-2px);border-color:var(--go)}
+.code{font:700 22px/1 'Space Grotesk',sans-serif;background:var(--navy);color:#fff;border-radius:12px;padding:12px 0;text-align:center}
+.row h3{font-size:20px}
+.row p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.stat{font-weight:700;font-size:14px;white-space:nowrap;color:var(--mut)}
+.stat.ok{color:var(--go)}
+.arr{font:700 22px 'Space Grotesk',sans-serif;color:var(--go)}
+.h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px}
+.hint{color:var(--mut);font-size:15px;margin:0 0 18px}
+@media(max-width:560px){.row{grid-template-columns:56px minmax(0,1fr);gap:12px}.stat{grid-column:2}.arr{display:none}.code{font-size:18px}}
+.gh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.back{background:none;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600}
+.gh h2{font-size:clamp(22px,3vw,30px);flex:1}
+.pill{font-weight:700;font-size:14px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:20px}
+.prog b{display:block;height:100%;background:var(--gof);border-radius:6px;transition:width .4s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px)}
+.case{font:600 clamp(19px,2.4vw,24px)/1.4 Inter,sans-serif;margin:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.btn{border:0;border-radius:14px;padding:14px 18px;min-height:54px;font-weight:700;font-size:17px}
+.yes{background:var(--gof);color:#0F1E36}
+.no{background:var(--amb);color:#0F1E36}
+.pri{background:var(--navy);color:#fff}
+:root[data-theme=dark] .pri{background:#EAF0F8;color:#0F1E36}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pri{background:#EAF0F8;color:#0F1E36}}
+.ghost{background:transparent;border:2px solid var(--line)}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px;border:2px solid}
+.fb.good{border-color:var(--gof);background:color-mix(in srgb,var(--gof) 14%,transparent)}
+.fb.bad{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 18%,transparent)}
+.fb h3{font-size:20px;margin-bottom:4px}
+.fb p{margin:0}
+.z{display:inline-block;font:700 13px/1 'JetBrains Mono',monospace;background:var(--navy);color:#fff;border-radius:999px;padding:5px 9px;margin-top:8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pp .35s}
+@keyframes pp{from{transform:scale(.96);opacity:.4}}
+</style>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<style>
+.term{display:inline-block;font:700 clamp(24px,3.4vw,34px)/1.1 'Space Grotesk',sans-serif;background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;margin:6px 0 16px}
+.defs{display:grid;gap:10px}
+.def{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 16px;min-height:54px;font-size:16px}
+.def.right{border-color:var(--gof);background:color-mix(in srgb,var(--gof) 18%,var(--card))}
+.def.wrong{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 22%,var(--card))}
+.tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:4px 0 18px}
+.tk div{background:color-mix(in srgb,var(--line) 35%,var(--card));border-radius:12px;padding:10px 12px}
+.tk b{display:block;font:700 22px/1.15 'Space Grotesk',sans-serif;white-space:nowrap}
+.tk span{font-size:13px;color:var(--mut)}
+.calc{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.calc input{flex:1 1 180px;font:700 22px 'Space Grotesk',sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:54px}
+.steps{margin:8px 0 0;padding-left:20px}
+.steps li{margin:3px 0}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:start}
+.lad{display:flex;flex-direction:column-reverse;gap:4px}
+.lad div{display:flex;justify-content:space-between;font:600 14px/1 Inter,sans-serif;padding:7px 10px;border-radius:8px;color:var(--mut)}
+.lad .done{color:var(--go)}
+.lad .cur{background:var(--navy);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:60px;font-size:16px}
+.opt b{font-family:'Space Grotesk',sans-serif;color:var(--go)}
+.opt.right{border-color:var(--gof);background:color-mix(in srgb,var(--gof) 20%,var(--card))}
+.opt.wrong{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 24%,var(--card))}
+.opt[hidden]{display:none}
+.jk{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.jk button{border:2px dashed var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
+.jk button:disabled{opacity:.4;cursor:default}
+@media(max-width:640px){.quiz{grid-template-columns:minmax(0,1fr)}.lad{flex-direction:row;overflow-x:auto}.lad div{flex:none}.lad div span:first-child{display:none}.opts,.two{grid-template-columns:minmax(0,1fr)}.gh h2{order:-1;flex-basis:100%}}
+.flash{min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;cursor:pointer;border-style:dashed}
+.flash.back{background:var(--navy);color:#fff;border-color:var(--navy)}
+.flash h3{font-size:clamp(22px,3vw,30px)}
+.flash p{margin:0;font-size:18px}
+.res{text-align:center}
+.res .pts{font:700 clamp(56px,10vw,96px)/1 'Space Grotesk',sans-serif;color:var(--go);margin:8px 0}
+.cert{position:relative;background:var(--paper);color:#0F1E36;border-radius:22px;overflow:hidden;border:3px solid #0F1E36}
+.cert .in{padding:clamp(18px,4vw,34px);display:grid;gap:14px}
+.cert h2{font-size:clamp(28px,4.5vw,44px)}
+.cert .bar{margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{font:700 14px Inter,sans-serif;border:2px solid #157A45;color:#157A45;border-radius:999px;padding:5px 12px;background:#fff}
+#conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+footer{padding:22px 0 36px;color:var(--mut);font-size:14px;border-top:2px solid var(--line)}
+</style>
+<canvas id="conf" aria-hidden="true"></canvas>
+<footer><div class="wrap">Erstellt von Mohammed, Ibrahim, Sami und Muhammed · Klasse 2VE02 · Lernfeld 6 „Kunden im Bedarfsfeld Mobilität beraten“. Alle Fälle sind ausgedacht und dienen nur zum Üben. Grundlage: Besondere Versicherungsbedingungen für die Reiserücktrittsversicherung (VB-Reiserücktritt 2021) der Proximus Versicherung AG aus dem Schulbuch.</div></footer>
+
+<script>
+{
+const CASES=[
+{t:'Azubi Tom fällt durch die Abschlussprüfung. Die Nachprüfung liegt unerwartet mitten in seinem Urlaub – gebucht hatte er vor dem Prüfungstermin.',ok:true,z:'Ziff. 2.1.18',e:'Die Wiederholung einer nicht bestandenen Prüfung ist versichert, wenn die Reise vor dem Prüfungstermin gebucht wurde und die Prüfung unerwartet in die Reisezeit oder bis 14 Tage danach fällt.'},
+{t:'Frau Koch bucht eine Kreuzfahrt, obwohl sie weiß, dass ihre Knie-OP genau in den Reisezeitraum fällt.',ok:false,z:'Ziff. 4.2',e:'Kein Schutz für Ereignisse, mit denen man schon bei der Buchung rechnen musste.'},
+{t:'Der zur Reise angemeldete Hund von Herrn Meyer soll mitreisen. Zwei Tage vor Abfahrt erkrankt er unerwartet schwer.',ok:true,z:'Ziff. 2.1.21',e:'Angemeldete, mitreisende Hunde und Katzen sind bei unerwartet schwerer Erkrankung, schwerem Unfall, Tod und Impfunverträglichkeit mitversichert.'},
+{t:'Herr Said sagt seine Reise ab, weil er Angst vor Terroranschlägen am Urlaubsort hat.',ok:false,z:'Ziff. 2.1 + 4.3',e:'Angst ist kein Rücktrittsgrund aus Ziffer 2.1. Auch eine Erkrankung als psychische Reaktion auf Terror oder aus Angst davor ist ausgeschlossen.'},
+{t:'In der Nacht vor der Fahrt zum Flughafen wird das Auto von Familie Berger gestohlen, mit dem sie anreisen wollte.',ok:true,z:'Ziff. 2.1.27',e:'Der Diebstahl des Fahrzeugs, mit dem man zum Ausgangspunkt der Reise fahren wollte, ist versichert.'},
+{t:'Lisa bekommt drei Tage vor Abflug zum ersten Mal Blinddarmprobleme und muss operiert werden.',ok:true,z:'Ziff. 2.1.3',e:'Erstmals nach Versicherungsabschluss und Buchung = unerwartet. Wegen der OP reiseuntauglich = schwer.'},
+{t:'Familie Wolf hat kurz vor der Abreise einfach keine Lust mehr auf Urlaub.',ok:false,z:'Ziff. 2.1',e:'Keine Lust ist keines der 28 benannten Ereignisse. Die Aufzählung ist abschließend.'},
+{t:'Das Reisebüro verlangt für die Stornierung eine Bearbeitungsgebühr von 50 €. Zahlt die Versicherung diese Gebühr?',ok:false,z:'Ziff. 4.5',e:'Entgelte, die der Vermittler wegen der Stornierung verlangt, zum Beispiel Bearbeitungsgebühren, sind nicht versichert.'},
+{t:'Kurz vor der Reise hat die Schwester der versicherten Person einen schweren Unfall und ist auf ihre Hilfe angewiesen.',ok:true,z:'Ziff. 2.1.2 + 3.2',e:'Geschwister sind Risikopersonen. Eine schwere Unfallverletzung einer Risikoperson kann die Reise unzumutbar machen.'},
+{t:'Herr Yilmaz wird vom Arbeitgeber dauerhaft versetzt und muss mit seinem Hauptwohnsitz 220 km weit umziehen.',ok:true,z:'Ziff. 2.1.22',e:'Eine Versetzung mit dauerhafter Verlegung des Hauptwohnsitzes um mindestens 150 km ist versichert.'},
+{t:'Frau Lange ist zwei Monate in Kurzarbeit, ihr Bruttogehalt sinkt um 20 %.',ok:false,z:'Ziff. 2.1.14',e:'Kurzarbeit zählt nur, wenn sie mindestens 3 Monate dauert und das Bruttoeinkommen um mindestens 35 % sinkt.'},
+{t:'Herr Brandt hat Morbus Crohn, wurde in den letzten 6 Monaten behandelt und bekommt vor der Reise einen Schub.',ok:false,z:'Ziff. 4.4',e:'Der Schub einer chronischen Erkrankung ist ausgeschlossen.'},
+{t:'Die Behörden des Ziellandes verweigern das Touristenvisum.',ok:true,z:'Ziff. 2.1.24',e:'Die Verweigerung des Touristenvisums durch das Ziel- oder Transitland ist versichert.'},
+{t:'Eine Woche vor der Abreise wird die Wohnung durch einen Wasserrohrbruch schwer beschädigt.',ok:true,z:'Ziff. 2.1.6',e:'Ein erheblicher Schaden am Eigentum durch Leitungswasser ist versichert.'},
+{t:'Der Zug zum Flughafen hat 5 Stunden Verspätung, die Reise kann erst einen Tag später starten.',ok:true,z:'Ziff. 1.2',e:'Bei verspätetem Antritt wegen eines verspäteten öffentlichen Verkehrsmittels werden Mehrkosten der Hinreise und nicht genutzte Reiseleistungen erstattet – bis zur Höhe der Stornokosten.'},
+{t:'Max hat einen leichten Schnupfen und bleibt lieber zu Hause.',ok:false,z:'Ziff. 2.1.3',e:'Versichert ist nur eine unerwartete schwere Erkrankung. Ein leichter Schnupfen macht die Reise nicht unzumutbar.'}
+];
+const TERMS=[
+{k:'Stornokosten',d:'Kosten, die der Reiseveranstalter verlangt, wenn man eine gebuchte Reise absagt'},
+{k:'Selbstbehalt',d:'Eigenanteil des Kunden: 20 % des Schadens, mindestens 25 € je Person – wenn vereinbart'},
+{k:'Risikoperson',d:'Person, bei der ein Ereignis ebenfalls den Schutz auslöst, z. B. Angehörige oder Mitreisende'},
+{k:'Unterversicherung',d:'Die Versicherungssumme ist niedriger als der Reisepreis – gezahlt wird nur anteilig'},
+{k:'Versicherungswert',d:'Voller vereinbarter Reisepreis inklusive Vermittlungsentgelte bei der Buchung'},
+{k:'Obliegenheit',d:'Pflicht des Kunden im Schadenfall, z. B. sofort stornieren und Nachweise einreichen'},
+{k:'Reiseabbruch',d:'Die Reise wurde schon angetreten und muss vorzeitig beendet werden – eigene Versicherung'},
+{k:'Unzumutbarkeit',d:'Die Reise kann wegen eines versicherten Ereignisses nicht wie geplant angetreten werden'}
+];
+const QUIZ=[
+{q:'Wann greift die Reiserücktrittsversicherung?',o:['Vor Reiseantritt, zwischen Buchung und Abflug','Während der Reise','Nach dem Reiseende','Nur bei Flugreisen'],e:'Rücktritt = vor dem Start. Unterwegs greift die Reiseabbruchversicherung.'},
+{q:'Wie viele Rücktrittsgründe zählt Ziffer 2.1 auf?',o:['28','12','35','Unbegrenzt viele'],e:'Ziffer 2.1.1 bis 2.1.28 – und die Liste ist abschließend.'},
+{q:'Wie hoch ist ein vereinbarter Selbstbehalt?',o:['20 %, mindestens 25 € je Person','10 %, mindestens 50 €','25 %, mindestens 20 €','Immer genau 100 €'],e:'Ziffer 7: 20 % des erstattungsfähigen Schadens, mindestens 25 € je versicherte Person.'},
+{q:'Wann gilt eine Erkrankung nach Fall 1 als „unerwartet“?',o:['Sie tritt erstmals nach Versicherungsabschluss und Buchung auf','Sie wurde vor der Buchung behandelt','Der Kunde hat keine Lust zu reisen','Sie ist chronisch'],e:'Fall 1 der Erläuterungen: jedes erstmalige Auftreten nach Abschluss und Buchung.'},
+{q:'Wer ist KEINE Risikoperson?',o:['Ein Arbeitskollege, der weder mitreist noch mitgebucht hat','Der Schwager','Die Nichte','Die Schwiegermutter'],e:'Ziffer 3 nennt Mitreisende, Angehörige, Angehörige des Lebensgefährten und Betreuungspersonen – keine Kollegen.'},
+{q:'Was muss der Kunde nach dem Versicherungsfall zuerst tun?',o:['Die Reise unverzüglich stornieren','Bis kurz vor Abflug warten','Eine neue Reise buchen','Die Versicherung kündigen'],e:'Ziffer 5.1: sofort stornieren, damit die Stornokosten gering bleiben.'},
+{q:'Was passiert bei Unterversicherung?',o:['Gezahlt wird nur im Verhältnis Versicherungssumme zu Versicherungswert','Gezahlt wird trotzdem alles','Es wird gar nichts gezahlt','Es wird doppelt gezahlt'],e:'Ziffer 8.2: anteilige Leistung, abzüglich Selbstbehalt.'},
+{q:'Welcher Grund ist versichert?',o:['Die Wiederholungsprüfung fällt unerwartet in die Reisezeit','Schlechter Wetterbericht','Angst vor Terror','Keine Lust mehr'],e:'Ziffer 2.1.18 – für Azubis besonders wichtig.'},
+{q:'Kurzarbeit ist versichert, wenn sie …',o:['mindestens 3 Monate dauert und das Brutto um mindestens 35 % sinkt','mindestens 1 Woche dauert','das Gehalt um 10 % senkt','vor der Buchung angemeldet wurde'],e:'Ziffer 2.1.14; die Anmeldung der Kurzarbeit muss nach der Buchung erfolgt sein.'},
+{q:'Welche Kosten sind ausgeschlossen?',o:['Bearbeitungsgebühr des Reisebüros für die Stornierung','Stornokosten des Veranstalters','Vermittlungskosten bei Buchung, die in der Versicherungssumme stecken','Mehrkosten der Hinreise bei verspätetem Antritt'],e:'Ziffer 4.5: Vermittlungsentgelte wegen der Stornierung sind nicht versichert.'},
+{q:'Was zählt als öffentliches Verkehrsmittel?',o:['Land- und Wasserfahrzeuge, die zur öffentlichen Personenbeförderung zugelassen sind','Nur Flugzeuge','Das eigene Auto','Nur Fahrräder'],e:'So definiert es Ziffer 1.2.'},
+{q:'Welcher Nachweis ist bei einer psychischen Erkrankung nötig?',o:['Attest eines Facharztes für Psychiatrie','Attest vom Hausarzt','Polizeiprotokoll','Kein Nachweis'],e:'Ziffer 5.3.'},
+{q:'Eine Versetzung ist versichert, wenn der Hauptwohnsitz dauerhaft um mindestens … verlegt wird.',o:['150 km','50 km','100 km','300 km'],e:'Ziffer 2.1.22.'},
+{q:'Eine Zwangsevakuierung am Zielort ist versichert, wenn sie innerhalb von … vor dem Abreisedatum erfolgt.',o:['24 Stunden','7 Tagen','1 Stunde','30 Tagen'],e:'Ziffer 2.1.26.'},
+{q:'Wie hoch muss die Versicherungssumme sein?',o:['Voller Reisepreis inkl. Vermittlungsentgelte bei Buchung','Halber Reisepreis','Nur der Flugpreis','Frei wählbar ohne Folgen'],e:'Ziffer 8.1 – sonst droht Unterversicherung.'},
+{q:'Was ist bei mitreisenden Hunden und Katzen NICHT versichert?',o:['Impfversagen','Unerwartet schwere Erkrankung','Schwerer Unfall','Tod'],e:'Ziffer 2.1.21: Impfversagen oder ein zu geringer Antikörperwert sind nicht versichert.'},
+{q:'Fall 3: Eine bestehende Erkrankung verschlechtert sich. Versichert, wenn keine Behandlung in den letzten … stattfand.',o:['6 Monaten','2 Wochen','2 Jahren','3 Tagen'],e:'Erläuterungen, Fall 3.'},
+{q:'Wer kann nach Ziffer 3.4 Risikoperson sein?',o:['Wer nicht mitreisende pflegebedürftige Angehörige betreut','Der Reiseleiter','Der Hotelbesitzer','Die Pilotin'],e:'Betreuungspersonen von nicht mitreisenden minderjährigen oder pflegebedürftigen Angehörigen.'},
+{q:'Mitreisende sind Risikopersonen, wenn höchstens … Personen gemeinsam gebucht haben (Standardprodukt).',o:['6','4','10','Unbegrenzt viele'],e:'Ziffer 3.1; bei Familienprodukten maximal 7.'},
+{q:'Bis wie viele Tage nach dem Reiseende darf die Wiederholungsprüfung stattfinden?',o:['14 Tage','7 Tage','30 Tage','3 Tage'],e:'Ziffer 2.1.18.'}
+];
+const FLASH=[
+['Wann greift die Reiserücktrittsversicherung?','Vor Reiseantritt – zwischen Buchung und Abflug.'],
+['Was wird bei Nichtantritt erstattet?','Vertraglich geschuldete Stornokosten und vereinbarte Vermittlungskosten (Ziff. 1.1).'],
+['Was wird bei verspätetem Antritt erstattet?','Mehrkosten der Hinreise und nicht genutzte Reiseleistungen – max. bis zur Höhe der Stornokosten (Ziff. 1.2).'],
+['Wie lautet die Formel für den Versicherungsfall?','Versicherte Person oder Risikoperson + eines der 28 Ereignisse + während des Versicherungsschutzes = Reise nicht zumutbar.'],
+['Wann ist eine Erkrankung „unerwartet“?','Erstmals nach Abschluss und Buchung · erneut ohne Behandlung in den 2 Wochen davor · Verschlechterung ohne Behandlung in den 6 Monaten davor.'],
+['Wann ist eine Erkrankung „schwer“?','Zum Beispiel, wenn der Arzt Reiseuntauglichkeit attestiert oder die Hauptreiseleistung nicht möglich ist.'],
+['Wer sind Risikopersonen?','Mitreisende, Angehörige, Angehörige des Lebensgefährten und Betreuer daheimgebliebener Angehöriger (Ziff. 3).'],
+['Nenne drei Ausschlüsse.','Vorhersehbares · psychische Reaktion auf Terror, Krieg, Katastrophen · Schub einer chronischen Erkrankung · Stornogebühren des Vermittlers (Ziff. 4).'],
+['Was ist die wichtigste Pflicht im Schadenfall?','Die Reise unverzüglich stornieren, damit die Stornokosten gering bleiben (Ziff. 5.1).'],
+['Wie hoch ist der Selbstbehalt?','20 % des erstattungsfähigen Schadens, mindestens 25 € je versicherte Person – nur wenn vereinbart (Ziff. 7).'],
+['Wie hoch muss die Versicherungssumme sein?','Voller Reisepreis inkl. Vermittlungsentgelte bei Buchung (Ziff. 8.1).'],
+['Was passiert bei Unterversicherung?','Leistung nur im Verhältnis Versicherungssumme zu Versicherungswert, abzüglich Selbstbehalt (Ziff. 8.2).']
+];
+const GATES=[
+{id:'A',t:'Versichert oder nicht?',d:'10 Fälle aus dem Alltag – entscheide wie ein Profi.'},
+{id:'B',t:'Begriffe-Check',d:'Ordne 6 Fachbegriffe der richtigen Erklärung zu.'},
+{id:'C',t:'Rechen-Gate',d:'5 Erstattungen berechnen – mit Selbstbehalt und Unterversicherung.'},
+{id:'D',t:'Final Boarding: Quizshow',d:'10 Fragen, 2 Joker, eine Flughöhe von 10.000 m.'}
+];
+const KEY='rr-lernspiel-2ve02-v1';
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const eur=n=>{const r=Math.round(n*100)/100;return r.toLocaleString('de-DE',{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})+' €'};
+let S={name:'',best:{A:0,B:0,C:0,D:0},done:{A:false,B:false,C:false,D:false}};
+let G=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=()=>S.best.A+S.best.B+S.best.C+S.best.D;
+const allDone=()=>['A','B','C','D'].every(g=>S.done[g]);
+const rankOf=p=>p>=360?'Kapitän':p>=280?'Co-Pilot':p>=200?'Flugbegleiter':'Passagier';
+
+function hero(){
+ $('#tot').textContent=total()+' / 400';
+ $('#rank').textContent=rankOf(total());
+ $('#stamps').innerHTML=['A','B','C','D'].map(g=>`<div class="st${S.done[g]?' on':''}">${g}<small>${S.done[g]?S.best[g]+' P':'offen'}</small></div>`).join('');
+}
+function head(title,step,max,score){
+ return `<div class="gh"><button class="back" data-act="home">← Abflugtafel</button><h2>${title}</h2>${max?`<span class="pill">${step} / ${max}</span>`:''}${score!=null?`<span class="pill">${score} Punkte</span>`:''}</div>${max?`<div class="prog"><b style="width:${Math.round((step-1)/max*100)}%"></b></div>`:''}`;
+}
+
+function home(){
+ G=null;
+ app.innerHTML=`<h2 class="h2">Abflugtafel</h2><p class="hint">Trag oben deinen Namen ein und wähle ein Gate. Jedes Gate kannst du so oft spielen, wie du willst – gezählt wird dein bestes Ergebnis.</p>
+ <div class="board">${GATES.map(g=>`<button class="row" data-act="go" data-v="${g.id}"><span class="code">${g.id}</span><span><h3>${g.t}</h3><p>${g.d}</p></span><span class="stat${S.done[g.id]?' ok':''}">${S.done[g.id]?'Bestwert '+S.best[g.id]+' / 100':'Boarding offen'}</span><span class="arr" aria-hidden="true">→</span></button>`).join('')}
+ <button class="row" data-act="go" data-v="L"><span class="code" style="background:var(--gof);color:#0F1E36">L</span><span><h3>Lounge: Lernkarten</h3><p>12 Karten zum Wiederholen – umdrehen, merken, weiter.</p></span><span class="stat">ohne Punkte</span><span class="arr" aria-hidden="true">→</span></button>
+ ${allDone()?`<button class="row" data-act="final" style="border-color:var(--gof)"><span class="code" style="background:var(--amb);color:#0F1E36">★</span><span><h3>Dein Boarding Pass ist bereit</h3><p>Alle vier Gates geschafft – hol dir deinen Rang.</p></span><span class="stat ok">${total()} / 400</span><span class="arr" aria-hidden="true">→</span></button>`:''}
+ </div>`;
+ hero();
+}
+
+/* Gate A */
+function startA(){G={g:'A',items:shuffle(CASES).slice(0,10),i:0,score:0,ans:null};drawA()}
+function drawA(){
+ const c=G.items[G.i],a=G.ans;
+ app.innerHTML=head('Gate A · Versichert oder nicht?',G.i+1,10,G.score)+`<div class="card pop"><p class="case">${esc(c.t)}</p>
+ ${a===null?`<div class="two"><button class="btn yes" data-act="a" data-v="1">Versichert</button><button class="btn no" data-act="a" data-v="0">Nicht versichert</button></div>`:
+ `<div class="fb ${a===c.ok?'good':'bad'}"><h3>${a===c.ok?'Richtig! +10 Punkte':'Leider falsch'}</h3><p><b>${c.ok?'Versichert':'Nicht versichert'}.</b> ${esc(c.e)}</p><span class="z">${esc(c.z)}</span></div>
+ <div class="acts"><button class="btn pri" data-act="nextA">${G.i<9?'Nächster Fall →':'Ergebnis ansehen'}</button></div>`}</div>`;
+ const f=app.querySelector('[data-act=nextA]');if(f)f.focus();
+}
+
+/* Gate B */
+function startB(){const p=shuffle(TERMS).slice(0,6);G={g:'B',pairs:p,defs:shuffle(p.map(x=>x.d)),i:0,miss:0,mark:null,lock:false};drawB()}
+function drawB(){
+ const t=G.pairs[G.i];
+ app.innerHTML=head('Gate B · Begriffe-Check',G.i+1,6,Math.max(0,100-G.miss*10))+`<div class="card pop"><p class="hint" style="margin:0">Welche Erklärung passt zu:</p><span class="term">${esc(t.k)}</span>
+ <div class="defs">${G.defs.map((d,i)=>`<button class="def${G.mark&&G.mark.i===i?(G.mark.ok?' right':' wrong shake'):''}" data-act="b" data-v="${i}">${esc(d)}</button>`).join('')}</div>
+ <p class="hint" style="margin:14px 0 0">Jeder Fehlversuch kostet 10 Punkte.</p></div>`;
+}
+
+/* Gate C */
+function mk(kind){
+ const n=kind==='sb2'?2:1;let P,Sv,r=1,sb=kind!=='nosb';
+ if(kind==='min'){P=pick([300,400,500]);Sv=pick([60,80,100,120])}
+ else{P=100*(8+Math.floor(Math.random()*33));Sv=Math.round(P*pick([0.25,0.4,0.5,0.6,0.8]))}
+ if(kind==='uv')r=pick([0.5,0.75,0.8]);
+ const VS=P*r,base=Sv*r,raw=base*0.2,sbv=sb?Math.max(raw,25*n):0,ans=Math.round((base-sbv)*100)/100;
+ const st=[];
+ if(r<1)st.push(`Unterversicherung: nur ${eur(VS)} von ${eur(P)} versichert, also ${Math.round(r*100)} %. ${eur(Sv)} × ${Math.round(r*100)} % = ${eur(base)}.`);
+ else st.push(`Versicherungssumme = Reisepreis, also keine Unterversicherung. Schaden: ${eur(base)}.`);
+ if(sb)st.push(`Selbstbehalt: 20 % von ${eur(base)} = ${eur(raw)}`+(raw<25*n?` – das ist weniger als der Mindest-Selbstbehalt von ${eur(25*n)} (${n} × 25 €), also gilt ${eur(25*n)}.`:'.'));
+ else st.push('Kein Selbstbehalt vereinbart, also wird nichts abgezogen.');
+ st.push(`Erstattung: ${eur(base)} − ${eur(sbv)} = ${eur(ans)}`);
+ const tip=kind==='nosb'?'Ohne Selbstbehalt wird der ganze Schaden erstattet.':kind==='uv'?'Vergleiche zuerst Versicherungssumme und Reisepreis. Ist zu wenig versichert, zählt nur der Anteil.':kind==='min'?'20 % sind hier sehr wenig. Denk an den Mindest-Selbstbehalt von 25 € pro Person.':'Selbstbehalt = 20 % der Stornokosten, mindestens 25 € pro versicherter Person.';
+ return {P,VS,Sv,n,sb,ans,st,tip};
+}
+function startC(){G={g:'C',tasks:['nosb','sb','min','sb2','uv'].map(mk),i:0,score:0,tries:0,hint:false,res:null,val:''};drawC()}
+function drawC(){
+ const k=G.tasks[G.i],done=G.res==='ok'||G.res==='out';
+ app.innerHTML=head('Gate C · Rechen-Gate',G.i+1,5,G.score)+`<div class="card pop"><p class="hint" style="margin:0 0 8px">Wie viel Euro erstattet die Versicherung?</p>
+ <div class="tk"><div><b>${eur(k.P)}</b><span>Reisepreis</span></div><div><b>${eur(k.VS)}</b><span>Versicherungssumme</span></div><div><b>${eur(k.Sv)}</b><span>Stornokosten</span></div><div><b>${k.n} ${k.n>1?'Personen':'Person'}</b><span>versichert</span></div><div><b>${k.sb?'Ja':'Nein'}</b><span>Selbstbehalt vereinbart</span></div></div>
+ ${done?'':`<form class="calc" id="cf"><label class="sr" for="ans" style="position:absolute;left:-9999px">Erstattung in Euro</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Betrag in €" value="${esc(G.val)}"><button class="btn pri">Prüfen</button><button type="button" class="btn ghost" data-act="tip"${G.hint?' disabled':''}>Tipp (−5)</button></form>`}
+ ${G.hint&&!done?`<div class="fb good" style="margin-top:12px"><p><b>Tipp vom Tower:</b> ${esc(k.tip)}</p></div>`:''}
+ ${G.res==='no'?`<div class="fb bad"><h3>Noch nicht ganz</h3><p>Prüf deine Rechnung – du hast noch einen Versuch.</p></div>`:''}
+ ${done?`<div class="fb ${G.res==='ok'?'good':'bad'}"><h3>${G.res==='ok'?'Richtig! '+eur(k.ans):'Die Lösung: '+eur(k.ans)}</h3><ol class="steps">${k.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><span class="z">Ziff. 7 + 8</span></div><div class="acts"><button class="btn pri" data-act="nextC">${G.i<4?'Nächste Aufgabe →':'Ergebnis ansehen'}</button></div>`:''}
+ </div>`;
+ const f=app.querySelector(done?'[data-act=nextC]':'#ans');if(f)f.focus();
+}
+function parseEur(v){
+ let s=String(v).replace(/[€\s]/g,'');
+ if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const n=parseFloat(s);return isNaN(n)?null:n;
+}
+
+/* Gate D */
+const ALT=['1.000 m','2.000 m','3.000 m','4.000 m','5.000 m','6.000 m','7.000 m','8.000 m','9.000 m','10.000 m'];
+function startD(){G={g:'D',qs:shuffle(QUIZ).slice(0,10).map(q=>({...q,opts:shuffle(q.o.map((t,i)=>({t,ok:i===0})))})),i:0,score:0,j50:true,jT:true,hide:[],tower:'',ans:null};drawD()}
+function drawD(){
+ const q=G.qs[G.i],a=G.ans;
+ app.innerHTML=head('Gate D · Final Boarding',G.i+1,10,G.score)+`<div class="quiz"><div class="card pop"><h3 style="font-size:clamp(20px,2.6vw,26px)">${esc(q.q)}</h3>
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt${a!==null&&o.ok?' right':''}${a===i&&!o.ok?' wrong':''}" data-act="d" data-v="${i}"${G.hide.includes(i)?' hidden':''}${a!==null?' disabled':''}><b>${'ABCD'[i]}</b><span>${esc(o.t)}</span></button>`).join('')}</div>
+ ${a===null?`<div class="jk"><button data-act="j50"${G.j50?'':' disabled'}>50 : 50</button><button data-act="jT"${G.jT?'':' disabled'}>Tower fragen</button></div>${G.tower?`<div class="fb good"><p><b>Tower:</b> ${esc(G.tower)}</p></div>`:''}`:
+ `<div class="fb ${q.opts[a].ok?'good':'bad'}"><h3>${q.opts[a].ok?'Richtig – du steigst auf '+ALT[G.score/10-1]+'!':'Turbulenzen! Richtig wäre: '+esc(q.opts.find(o=>o.ok).t)}</h3><p>${esc(q.e)}</p></div><div class="acts"><button class="btn pri" data-act="nextD">${G.i<9?'Nächste Frage →':'Landung: Ergebnis'}</button></div>`}
+ </div><div class="lad" aria-label="Flughöhe">${ALT.map((h,i)=>`<div class="${i<G.score/10?'done':''}${i===G.score/10&&i<10?' cur':''}"><span>${i+1}</span><span>${h}</span></div>`).join('')}</div></div>`;
+ const f=app.querySelector('[data-act=nextD]');if(f)f.focus();
+}
+
+/* Lounge */
+function startL(){G={g:'L',i:0,flip:false,cards:shuffle(FLASH)};drawL()}
+function drawL(){
+ const c=G.cards[G.i];
+ app.innerHTML=head('Lounge · Lernkarten',G.i+1,12,null)+`<button class="card flash${G.flip?' back':''}" data-act="flip" style="width:100%"><span class="mono" style="font-size:13px;opacity:.8">${G.flip?'ANTWORT':'FRAGE'} · tippen zum Umdrehen</span>${G.flip?`<p>${esc(c[1])}</p>`:`<h3>${esc(c[0])}</h3>`}</button>
+ <div class="acts" style="justify-content:space-between"><button class="btn ghost" data-act="lp"${G.i?'':' disabled'}>← Zurück</button><button class="btn pri" data-act="flip">Umdrehen</button><button class="btn ghost" data-act="ln"${G.i<11?'':' disabled'}>Weiter →</button></div>`;
+}
+
+/* Ergebnis & Boarding Pass */
+const MSG={A:'Gate A',B:'Gate B',C:'Gate C',D:'Gate D'};
+function finish(g,score){
+ const first=!S.done[g];S.done[g]=true;const rec=score>S.best[g];if(rec)S.best[g]=score;save();hero();
+ const nxt={A:'B',B:'C',C:'D',D:null}[g];
+ app.innerHTML=`<div class="card res pop"><p class="hint" style="margin:0">${MSG[g]} geschafft${S.name?', '+esc(S.name):''}!</p><div class="pts">${score} / 100</div><p style="margin:0 0 6px">${score>=90?'Stark – das war Kapitäns-Niveau.':score>=60?'Gut gemacht! Mit einer Runde mehr holst du die volle Punktzahl.':'Noch Luft nach oben. In der Lounge kannst du alles wiederholen.'}</p>${rec&&!first?'<p class="hint" style="margin:0">Neuer Bestwert!</p>':''}
+ <div class="acts" style="justify-content:center"><button class="btn ghost" data-act="go" data-v="${g}">Nochmal spielen</button>${nxt?`<button class="btn pri" data-act="go" data-v="${nxt}">Weiter zu Gate ${nxt} →</button>`:''}<button class="btn ghost" data-act="home">Abflugtafel</button>${allDone()?'<button class="btn yes" data-act="final">Boarding Pass holen ★</button>':''}</div></div>`;
+ if(score>=90)confetti(900);
+}
+function final(){
+ G=null;const p=total(),d=new Date();
+ const ds=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+ app.innerHTML=`<div class="cert pop"><div class="in"><span class="mono" style="font-size:13px;color:#566079">BOARDING PASS · REISERÜCKTRITT · ${ds}</span>
+ <h2>${S.name?esc(S.name):'Unbekannter Passagier'}</h2>
+ <div class="tk" style="margin:0"><div style="background:#fff"><b style="color:#0F1E36">${p} / 400</b><span style="color:#566079">Punkte</span></div><div style="background:#fff"><b style="color:#157A45">${rankOf(p)}</b><span style="color:#566079">Rang</span></div><div style="background:#fff"><b style="color:#0F1E36">${Math.round(p/4)} %</b><span style="color:#566079">Quote</span></div></div>
+ <div class="chips">${['A','B','C','D'].map(g=>`<span>Gate ${g} · ${S.best[g]} P</span>`).join('')}</div>
+ <p style="margin:0;color:#3A4560">${p>=360?'Willkommen im Cockpit! Du kennst die VB-Reiserücktritt 2021 wie ein Profi.':p>=280?'Fast im Cockpit – eine Runde mehr in einem Gate, dann wirst du Kapitän.':'Guter Flug! Spiel einzelne Gates nochmal, um deinen Rang zu verbessern.'}</p>
+ <div class="bar"></div></div></div>
+ <div class="acts"><button class="btn pri" data-act="home">Abflugtafel</button><button class="btn ghost" data-act="reset">Alles zurücksetzen</button></div><p class="hint" style="margin-top:12px">Tipp: Mach einen Screenshot von deinem Boarding Pass.</p>`;
+ confetti(1800);
+}
+
+/* Konfetti */
+const cv=$('#conf'),cx=cv.getContext('2d');let parts=[],until=0;
+function confetti(ms){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#34C77B','#F4B740','#0F1E36','#FFFFFF','#157A45'];
+ parts=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.28,s:5+Math.random()*6,c:pick(cols)}));
+ until=performance.now()+ms;requestAnimationFrame(tick);
+}
+function tick(t){
+ cx.clearRect(0,0,cv.width,cv.height);
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+ if(t<until||parts.some(p=>p.y<cv.height))requestAnimationFrame(tick);else cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* Steuerung */
+const START={A:startA,B:startB,C:startC,D:startD,L:startL};
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const act=b.dataset.act,v=b.dataset.v;
+ if(act==='home')home();
+ else if(act==='go'){START[v]();scrollTo({top:app.offsetTop-10,behavior:'smooth'})}
+ else if(act==='final')final();
+ else if(act==='reset'){S.best={A:0,B:0,C:0,D:0};S.done={A:false,B:false,C:false,D:false};save();home()}
+ else if(act==='a'&&G&&G.ans===null){G.ans=v==='1';if(G.ans===G.items[G.i].ok)G.score+=10;drawA()}
+ else if(act==='nextA'){G.i++;G.ans=null;G.i>=10?finish('A',G.score):drawA()}
+ else if(act==='b'&&!G.lock){
+  const i=+v,ok=G.defs[i]===G.pairs[G.i].d;G.mark={i,ok};
+  if(!ok){G.miss++;drawB();return}
+  G.lock=true;drawB();
+  setTimeout(()=>{G.defs.splice(i,1);G.i++;G.mark=null;G.lock=false;G.i>=6?finish('B',Math.max(0,100-G.miss*10)):drawB()},550);
+ }
+ else if(act==='tip'){G.hint=true;G.val=($('#ans')||{}).value||'';drawC()}
+ else if(act==='nextC'){G.i++;G.tries=0;G.hint=false;G.res=null;G.val='';G.i>=5?finish('C',G.score):drawC()}
+ else if(act==='d'&&G.ans===null){G.ans=+v;if(G.qs[G.i].opts[G.ans].ok)G.score+=10;drawD()}
+ else if(act==='j50'&&G.j50){const q=G.qs[G.i];G.hide=shuffle(q.opts.map((o,i)=>o.ok?-1:i).filter(i=>i>=0)).slice(0,2);G.j50=false;drawD()}
+ else if(act==='jT'&&G.jT){const q=G.qs[G.i],ri=q.opts.findIndex(o=>o.ok),wr=q.opts.map((o,i)=>i).filter(i=>i!==ri&&!G.hide.includes(i));const s=Math.random()<.8||!wr.length?ri:pick(wr);G.tower=`Ich bin mir ziemlich sicher: Antwort ${'ABCD'[s]}.`;G.jT=false;drawD()}
+ else if(act==='nextD'){G.i++;G.ans=null;G.hide=[];G.tower='';G.i>=10?finish('D',G.score):drawD()}
+ else if(act==='flip'){G.flip=!G.flip;drawL()}
+ else if(act==='lp'){G.i--;G.flip=false;drawL()}
+ else if(act==='ln'){G.i++;G.flip=false;drawL()}
+});
+app.addEventListener('submit',e=>{
+ e.preventDefault();if(!G||G.g!=='C')return;
+ const k=G.tasks[G.i],val=$('#ans').value,n=parseEur(val);G.val=val;
+ if(n===null){$('#ans').classList.add('shake');return}
+ if(Math.abs(n-k.ans)<0.011){G.res='ok';G.score+=G.hint?15:G.tries?10:20}
+ else{G.tries++;G.res=G.tries>=2?'out':'no'}
+ drawC();
+});
+document.addEventListener('keydown',e=>{
+ if(!G||G.g!=='L')return;
+ if(e.key==='ArrowRight'&&G.i<11){G.i++;G.flip=false;drawL()}
+ else if(e.key==='ArrowLeft'&&G.i>0){G.i--;G.flip=false;drawL()}
+});
+const nm=$('#pname');
+nm.addEventListener('input',()=>{S.name=nm.value.trim().slice(0,24);save()});
+
+function start(data){
+ try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.best)S={...S,...o}}}catch(e){}
+ if(data&&data.S&&data.S.best)S={...S,...data.S};
+ nm.value=S.name||'';
+ home();
+}
+start({});
+}
+</script>
+</body>
+</html>
